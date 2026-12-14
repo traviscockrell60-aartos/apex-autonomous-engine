@@ -1,0 +1,12 @@
+[package]
+name = "cox_prover"
+version = "0.2.0"
+edition = "2021"
+
+[lib]
+name = "cox_prover"
+path = "src/lib.rs"
+
+[[bin]]
+name = "cox_prover"
+path = "src/main.rs"

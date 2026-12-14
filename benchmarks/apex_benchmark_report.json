@@ -1,0 +1,55 @@
+{
+  "timestamp": "2026-12-13 22:00:54",
+  "system": {
+    "arch_cores": "aarch64\n6",
+    "memory": "3420MB free / 10602MB total",
+    "storage": "14G available"
+  },
+  "inference": {
+    "status": "offline",
+    "error": "<urlopen error [Errno 7] No address associated with hostname>"
+  },
+  "rust_swarm": {
+    "binaries": [
+      {
+        "name": "cox_prover",
+        "size_kb": 830.3,
+        "startup_ms": 5008.95,
+        "exit_code": -1
+      },
+      {
+        "name": "artos_kernel",
+        "size_kb": 635.5,
+        "startup_ms": 34.6,
+        "exit_code": 0
+      },
+      {
+        "name": "net-recon",
+        "size_kb": 2165.4,
+        "startup_ms": 26.46,
+        "exit_code": 0
+      },
+      {
+        "name": "myagent",
+        "size_kb": 3617.2,
+        "startup_ms": 40.91,
+        "exit_code": 0
+      },
+      {
+        "name": "swarm_core",
+        "size_kb": 803.8,
+        "startup_ms": 3952.54,
+        "exit_code": 0
+      }
+    ]
+  },
+  "safety_gates": {
+    "syntax_gate_ms": 90.25,
+    "syntax_caught": true,
+    "git_hooks": 1
+  },
+  "lean4": {
+    "status": "ok",
+    "verify_ms": 728.84
+  }
+}

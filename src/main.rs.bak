@@ -1,0 +1,14 @@
+use anyhow::Result;
+
+fn main() -> Result<()> {
+    error_check()?;
+    Ok(())
+}
+
+fn error_check() -> Result<()> {
+    // Simulate an error check
+    if rand::random() {
+        return Err("Random error".into());
+    }
+    Ok(())
+}

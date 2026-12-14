@@ -1,0 +1,2 @@
+gas chromatography-mass spectrometry	GCMS	[Lab]
+perfluorooctanoic acid	PFOA	[Toxicology]

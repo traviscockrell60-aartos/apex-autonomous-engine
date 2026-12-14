@@ -1,0 +1,65 @@
+# --- LLM Model Weights & Heavy Artifacts ---
+models/
+*.gguf
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.onnx
+
+# --- Rust Build Artifacts ---
+target/
+**/*.rs.bk
+*.pdb
+
+# --- Lean 4 & Mathlib Caches ---
+.elan/
+.lake/
+build/
+*.olean
+*.ilean
+*.trace
+
+# --- Python & Virtual Environments ---
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# --- Secrets & Environment Config (12-Factor #3) ---
+.env
+.env.*
+*.pem
+*.key
+secrets/
+
+# --- Local Databases, Logs & Backups ---
+*.db
+*.sqlite
+*.sqlite3
+logs/
+*.log
+*_bak_*/
+full_audit_*/
+
+# --- Cloned Third-Party Repos in ~/ ---
+lazygit/
+termux-x11/
+zerostack/
+hacking_tools-sh/
+
+# --- Termux & OS Noise ---
+.cache/
+.local/
+.cargo/
+.rustup/
+.npm/
+.ssh/
+.bash_history
+.python_history
+*.swp
+*.swo
+*~
