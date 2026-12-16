@@ -34,7 +34,7 @@ def test_system_baseline():
 
 def test_inference_daemon():
     print("\n[2/5] LOCAL SPECULATIVE DECODING DAEMON (:8080)")
-    url = "http://127.0.0"
+    url = "http://127.0.0.1:8080/v1/chat/completions"
     payload = json.dumps({
         "model": "qwen3",
         "messages": [{"role": "user", "content": "Return ONLY valid JSON: {\"status\": \"ok\", \"sum\": 4}"}],

@@ -15,7 +15,12 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-fn profile_neon_wcet(net: &QuantPerceptionNet, big_core: usize, heavy_passes: u64, c_hi_budget: f64) {
+fn profile_neon_wcet(
+    net: &QuantPerceptionNet,
+    big_core: usize,
+    heavy_passes: u64,
+    c_hi_budget: f64,
+) {
     let pin = pin_current_thread_to_core(big_core);
     let mut samples = Vec::with_capacity(20);
     for i in 0..20 {
@@ -34,7 +39,9 @@ fn main() {
     let cmd = args.get(1).map(|s| s.as_str()).unwrap_or("run");
     let arg2 = args.get(2).map(|s| s.as_str());
     let db = PathBuf::from("artos_provenance.db");
-    let cores = thread::available_parallelism().map(|n| n.get()).unwrap_or(2);
+    let cores = thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(2);
 
     match cmd {
         "gen-config" => {
@@ -43,43 +50,80 @@ fn main() {
             println!("Generated: {}", p.display());
             return;
         }
-        "reset-db" => { let _ = std::fs::remove_file(&db); println!("Reset DB."); return; }
+        "reset-db" => {
+            let _ = std::fs::remove_file(&db);
+            println!("Reset DB.");
+            return;
+        }
         "audit-db" => {
             match load_db(&db).and_then(|b| verify_db(&b)) {
                 Ok((n, r)) => println!("[AUDIT PASS] {} blocks verified | Root: {}", n, r),
-                Err(e) => { eprintln!("[AUDIT FAIL] {}", e); std::process::exit(1); }
+                Err(e) => {
+                    eprintln!("[AUDIT FAIL] {}", e);
+                    std::process::exit(1);
+                }
             }
             return;
         }
         "inspect" => {
-            if let Err(e) = inspect_db(&db, arg2) { eprintln!("[INSPECT FAIL] {}", e); std::process::exit(1); }
+            if let Err(e) = inspect_db(&db, arg2) {
+                eprintln!("[INSPECT FAIL] {}", e);
+                std::process::exit(1);
+            }
             return;
         }
         "benchmark" | "verify" | "run" => {}
-        _ => { println!("Usage: artos_kernel [gen-config | benchmark | verify | run | audit-db | inspect [FILTER] | reset-db]"); return; }
+        _ => {
+            println!("Usage: artos_kernel [gen-config | benchmark | verify | run | audit-db | inspect [FILTER] | reset-db]");
+            return;
+        }
     }
 
     let cfg_path = PathBuf::from(arg2.unwrap_or("mission_profile.cfg"));
     let cfg = load_mission_config(&cfg_path, cores).expect("Invalid mission config");
     let net = Arc::new(QuantPerceptionNet::new());
-    let simd = if cfg!(target_arch = "aarch64") { "ARM64 NEON 128-bit SIMD" } else { "Portable Scalar INT8" };
+    let simd = if cfg!(target_arch = "aarch64") {
+        "ARM64 NEON 128-bit SIMD"
+    } else {
+        "Portable Scalar INT8"
+    };
 
     println!("=== 1. ARTOS v4.5 FORMAL CERTIFICATION ({}) ===", simd);
     profile_neon_wcet(&net, cores.saturating_sub(2), cfg.heavy_passes, 13.5);
-    println!("Freedman Martingale Tail  : {:.4e}", freedman_tail(7.2, 0.14, 0.9));
+    println!(
+        "Freedman Martingale Tail  : {:.4e}",
+        freedman_tail(7.2, 0.14, 0.9)
+    );
 
     let a: Vec<f64> = (0..100).map(|k| 2.0 + 0.04 * k as f64).collect();
-    let s1: Vec<f64> = (0..100).map(|k| 1.5 * (0.1 * k as f64 - 0.6).max(0.0)).collect();
-    let s2: Vec<f64> = (0..100).map(|k| 2.0 * (0.1 * k as f64 - 0.4).max(0.0)).collect();
+    let s1: Vec<f64> = (0..100)
+        .map(|k| 1.5 * (0.1 * k as f64 - 0.6).max(0.0))
+        .collect();
+    let s2: Vec<f64> = (0..100)
+        .map(|k| 2.0 * (0.1 * k as f64 - 0.4).max(0.0))
+        .collect();
     let (bk, dl) = tropical_bounds(&a, &tropical_convolve(&s1, &s2), 0.1);
-    println!("(min,+) Tandem Calculus   : Backlog={:.2} | Delay={:.2}ms", bk, dl);
+    println!(
+        "(min,+) Tandem Calculus   : Backlog={:.2} | Delay={:.2}ms",
+        bk, dl
+    );
 
-    for (n, c, lo, hi) in verify_amc_max(&cfg.tasks, &cfg.memguard).expect("AMC-max verification failed") {
-        println!("[AMC+MemGuard] Core {} | {:<14} | R_LO={:.2}ms | R_HI={:.2}ms", c, n, lo, hi);
+    for (n, c, lo, hi) in
+        verify_amc_max(&cfg.tasks, &cfg.memguard).expect("AMC-max verification failed")
+    {
+        println!(
+            "[AMC+MemGuard] Core {} | {:<14} | R_LO={:.2}ms | R_HI={:.2}ms",
+            c, n, lo, hi
+        );
     }
-    if cmd == "verify" || cmd == "benchmark" { return; }
+    if cmd == "verify" || cmd == "benchmark" {
+        return;
+    }
 
-    println!("\n=== 2. MULTI-CORE POSIX EXECUTION ({:.0} ms) ===", cfg.horizon_ms);
+    println!(
+        "\n=== 2. MULTI-CORE POSIX EXECUTION ({:.0} ms) ===",
+        cfg.horizon_ms
+    );
     let (logger, log_handle) = start_logger(db);
     let hi_mode = Arc::new(AtomicBool::new(false));
     let done_hi = Arc::new(AtomicUsize::new(0));
@@ -136,13 +180,24 @@ fn main() {
         })
     }).collect();
 
-    for h in handles { let _ = h.join(); }
+    for h in handles {
+        let _ = h.join();
+    }
     drop(logger);
     let blocks = log_handle.join().unwrap();
     let (cnt, root) = verify_db(&blocks).unwrap();
     let cert = export_cert(&blocks);
     println!("\n=== 3. TELEMETRY & PROVENANCE ===");
-    println!("INT8 Tensor Ops : {:.2} M-Ops | HI Jobs: {} | LO Shed: {} | Safe x: {:.4}", total_ops.load(Ordering::Relaxed) as f64 / 1e6, done_hi.load(Ordering::Relaxed), shed_lo.load(Ordering::Relaxed), *x_state.lock().unwrap());
-    println!("SHA-256 Chain   : VERIFIED ({} blocks) | Root: {}", cnt, root);
+    println!(
+        "INT8 Tensor Ops : {:.2} M-Ops | HI Jobs: {} | LO Shed: {} | Safe x: {:.4}",
+        total_ops.load(Ordering::Relaxed) as f64 / 1e6,
+        done_hi.load(Ordering::Relaxed),
+        shed_lo.load(Ordering::Relaxed),
+        *x_state.lock().unwrap()
+    );
+    println!(
+        "SHA-256 Chain   : VERIFIED ({} blocks) | Root: {}",
+        cnt, root
+    );
     println!("Certificate     : {}", cert.display());
 }

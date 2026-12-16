@@ -19,30 +19,54 @@ pub fn write_default_config(path: &Path, cores: usize) -> Result<(), String> {
 }
 
 pub fn load_mission_config(path: &Path, cores: usize) -> Result<MissionConfig, String> {
-    if !path.exists() { write_default_config(path, cores)?; }
+    if !path.exists() {
+        write_default_config(path, cores)?;
+    }
     let raw = fs::read_to_string(path).map_err(|e| e.to_string())?;
     let mut cfg = MissionConfig {
         horizon_ms: 200.0,
-        memguard: MemGuard { cores: cores.min(4), budget: 150.0, period_ms: 1.0, lat_ms: 0.00012 },
-        tasks: Vec::new(), heavy_cycle: 4, heavy_passes: 64,
+        memguard: MemGuard {
+            cores: cores.min(4),
+            budget: 150.0,
+            period_ms: 1.0,
+            lat_ms: 0.00012,
+        },
+        tasks: Vec::new(),
+        heavy_cycle: 4,
+        heavy_passes: 64,
     };
-    for line in raw.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')) {
+    for line in raw
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty() && !l.starts_with('#'))
+    {
         let (k, v) = line.split_once('=').ok_or("Bad syntax")?;
         match k.trim() {
             "horizon_ms" => cfg.horizon_ms = v.trim().parse().map_err(|_| "Bad horizon")?,
             "mg_cores" => cfg.memguard.cores = v.trim().parse().map_err(|_| "Bad mg_cores")?,
             "mg_budget" => cfg.memguard.budget = v.trim().parse().map_err(|_| "Bad mg_budget")?,
-            "mg_period_ms" => cfg.memguard.period_ms = v.trim().parse().map_err(|_| "Bad mg_period")?,
+            "mg_period_ms" => {
+                cfg.memguard.period_ms = v.trim().parse().map_err(|_| "Bad mg_period")?
+            }
             "mg_lat_ms" => cfg.memguard.lat_ms = v.trim().parse().map_err(|_| "Bad mg_lat")?,
             "heavy_cycle" => cfg.heavy_cycle = v.trim().parse().map_err(|_| "Bad heavy_cycle")?,
-            "heavy_passes" => cfg.heavy_passes = v.trim().parse().map_err(|_| "Bad heavy_passes")?,
+            "heavy_passes" => {
+                cfg.heavy_passes = v.trim().parse().map_err(|_| "Bad heavy_passes")?
+            }
             "task" => {
                 let p: Vec<&str> = v.split('|').map(str::trim).collect();
-                if p.len() != 11 { return Err("Task requires 11 fields".into()); }
-                let crit = match p[2] { "HI" => Crit::High, "LO" => Crit::Low, _ => return Err("Crit must be HI or LO".into()) };
+                if p.len() != 11 {
+                    return Err("Task requires 11 fields".into());
+                }
+                let crit = match p[2] {
+                    "HI" => Crit::High,
+                    "LO" => Crit::Low,
+                    _ => return Err("Crit must be HI or LO".into()),
+                };
                 cfg.tasks.push(RtTask {
                     id: p[0].parse().map_err(|_| "Bad id")?,
-                    name: p[1].into(), crit,
+                    name: p[1].into(),
+                    crit,
                     prio: p[3].parse().map_err(|_| "Bad prio")?,
                     core: p[4].parse().map_err(|_| "Bad core")?,
                     period: p[5].parse().map_err(|_| "Bad period")?,
@@ -56,6 +80,8 @@ pub fn load_mission_config(path: &Path, cores: usize) -> Result<MissionConfig, S
             _ => return Err(format!("Unknown key: {}", k)),
         }
     }
-    if cfg.tasks.is_empty() { return Err("No tasks in config".into()); }
+    if cfg.tasks.is_empty() {
+        return Err("No tasks in config".into());
+    }
     Ok(cfg)
 }

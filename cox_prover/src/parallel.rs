@@ -7,11 +7,13 @@ where
     F: Fn(&[T]) -> R + Sync,
     M: Fn(R, R) -> R,
 {
-    let n_threads = thread::available_parallelism().map(|n| n.get()).unwrap_or(4);
+    let n_threads = thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(4);
     if data.len() < n_threads * 2 {
         return chunk_fn(data);
     }
-    let chunk_size = (data.len() + n_threads - 1) / n_threads;
+    let chunk_size = data.len().div_ceil(n_threads);
 
     thread::scope(|s| {
         let handles: Vec<_> = data

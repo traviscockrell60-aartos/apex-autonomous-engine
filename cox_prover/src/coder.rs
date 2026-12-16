@@ -39,7 +39,11 @@ pub fn dispatch_coder_tool(verifier: &CoxVerifier, llm_stream: &str) -> Option<S
                 return Some(format!(
                     "[CODER_OBSERVATION]\nVerified L_Cox = {:.3e}\n```rust\n{}\n```",
                     rep.total,
-                    best_law.to_rust_code(if fn_name.is_empty() { "cox_conjunction" } else { fn_name })
+                    best_law.to_rust_code(if fn_name.is_empty() {
+                        "cox_conjunction"
+                    } else {
+                        fn_name
+                    })
                 ));
             }
         }
